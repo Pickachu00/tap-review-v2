@@ -16,45 +16,9 @@ const PALETTES = [
   ["#1B3B1A", "#2E5D2C", "#5B8F43", "#8FCF6A", "#C7E9A5", "#F3FBE6"], // Pistachio
 ];
 
-// Complementary (opposite hue) colour, made bright enough to read as a neon edge
-function complement(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const r0 = ((n >> 16) & 255) / 255;
-  const g0 = ((n >> 8) & 255) / 255;
-  const b0 = (n & 255) / 255;
-  const max = Math.max(r0, g0, b0);
-  const min = Math.min(r0, g0, b0);
-  let h = 0, s = 0;
-  const l = (max + min) / 2;
-  if (max !== min) {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    if (max === r0) h = (g0 - b0) / d + (g0 < b0 ? 6 : 0);
-    else if (max === g0) h = (b0 - r0) / d + 2;
-    else h = (r0 - g0) / d + 4;
-    h /= 6;
-  }
-  const hue = (h + 0.5) % 1;
-  const S = Math.max(s, 0.75);
-  const L = Math.min(Math.max(l, 0.55), 0.68);
-  const q = L < 0.5 ? L * (1 + S) : L + S - L * S;
-  const p = 2 * L - q;
-  const conv = (t) => {
-    let x = t;
-    if (x < 0) x += 1;
-    if (x > 1) x -= 1;
-    if (x < 1 / 6) return p + (q - p) * 6 * x;
-    if (x < 1 / 2) return q;
-    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
-    return p;
-  };
-  const toHex = (v) => Math.round(v * 255).toString(16).padStart(2, "0");
-  return "#" + toHex(conv(hue + 1 / 3)) + toHex(conv(hue)) + toHex(conv(hue - 1 / 3));
-}
-
 const CSS = `
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:36px 18px 26px;color:var(--txt);font-family:Montserrat,sans-serif;background:radial-gradient(ellipse 80% 45% at 50% 45%,color-mix(in srgb,var(--acc2) 55%,transparent),transparent 70%),linear-gradient(180deg,var(--bg0) 0%,var(--acc2) 55%,var(--soft) 100%);background-attachment:fixed}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:36px 18px 26px;color:var(--txt);font-family:Montserrat,sans-serif;background-color:var(--bg0);background-image:var(--bgg);background-attachment:fixed}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes sweep{0%{background-position:150% 0}100%{background-position:-150% 0}}
 @keyframes breathe{0%,100%{box-shadow:0 0 16px color-mix(in srgb,var(--cmp) 40%,transparent)}50%{box-shadow:0 0 30px color-mix(in srgb,var(--cmp) 70%,transparent)}}
@@ -64,10 +28,9 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 @keyframes miIn{to{opacity:1;transform:none}}
 @keyframes svcIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes fall{0%{transform:translateY(0);opacity:0}10%{opacity:.75}90%{opacity:.5}100%{transform:translateY(110vh);opacity:0}}
-.dust{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.dust i{position:absolute;top:-16px;left:var(--l);width:var(--s);height:var(--s);border-radius:50%;background:var(--soft);box-shadow:0 0 8px var(--soft);opacity:0;animation:fall var(--t) linear infinite;animation-delay:var(--dl)}
-.card{position:relative;z-index:1;width:100%;max-width:440px;padding:34px 24px 26px;border-radius:26px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--acc2) 55%,var(--bg0)) 0%,var(--bg1) 45%,var(--bg0) 100%);border:1px solid color-mix(in srgb,var(--cmp) 45%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--cmp) 14%,transparent),inset 0 1px 0 rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:rise .9s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+@keyframes flow{from{background-position:0 0}to{background-position:0 26px}}
+.dust{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(circle,var(--acc) 1.3px,transparent 1.8px);background-size:26px 26px;animation:flow 5s linear infinite}
+.card{position:relative;z-index:1;width:100%;max-width:440px;padding:34px 24px 26px;border-radius:26px;text-align:center;background:linear-gradient(180deg,var(--acc2) 0%,var(--bg1) 45%,var(--bg0) 100%);border:1px solid color-mix(in srgb,var(--cmp) 50%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--cmp) 14%,transparent),inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:rise .9s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;background:linear-gradient(120deg,transparent 30%,var(--cmp) 50%,transparent 70%);background-size:250% 100%;animation:sweep 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .emblem{margin:0 auto 14px;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,var(--txt),var(--soft) 45%,var(--acc));color:var(--bg0);font-family:"Playfair Display",serif;font-size:24px;font-weight:800;animation:breathe 3.6s ease-in-out infinite}
 .shop{margin:0;font-family:"Playfair Display",serif;font-size:30px;font-weight:800;line-height:1.2;letter-spacing:.3px;color:var(--txt);text-shadow:0 0 22px color-mix(in srgb,var(--soft) 60%,transparent),0 2px 0 rgba(0,0,0,.35);cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -77,14 +40,14 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .dot.on{background:#5be49b;box-shadow:0 0 8px #5be49b;animation:blink 1.8s ease-in-out infinite}
 .dot.off{background:#ff6b6b;box-shadow:0 0 6px #ff6b6b}
-.btn{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 0;padding:13px 16px;border-radius:16px;border:1.5px solid var(--cmp);background:linear-gradient(90deg,color-mix(in srgb,var(--bg0) 85%,transparent),color-mix(in srgb,var(--bg1) 70%,transparent));color:var(--txt);font-family:Montserrat,sans-serif;font-size:14.5px;font-weight:600;letter-spacing:.2px;text-decoration:none;text-align:left;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--bg0) 70%,#000),0 0 14px color-mix(in srgb,var(--cmp) 40%,transparent),inset 0 0 12px color-mix(in srgb,var(--cmp) 14%,transparent);transition:transform .15s,box-shadow .15s;animation:btnIn .6s ease-out both;animation-delay:var(--d,0s)}
-.btn:hover{transform:translateY(-1px);box-shadow:0 6px 0 color-mix(in srgb,var(--bg0) 70%,#000),0 0 22px color-mix(in srgb,var(--cmp) 60%,transparent),inset 0 0 14px color-mix(in srgb,var(--cmp) 20%,transparent)}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--bg0) 70%,#000),0 0 14px color-mix(in srgb,var(--cmp) 50%,transparent)}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 0;padding:13px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--cmp) 80%,transparent);background:radial-gradient(ellipse at center,var(--bg1) 0%,var(--bg0) 80%);color:var(--txt);font-family:Montserrat,sans-serif;font-size:14.5px;font-weight:600;letter-spacing:.2px;text-decoration:none;text-align:left;cursor:pointer;box-shadow:inset 0 0 14px color-mix(in srgb,var(--cmp) 70%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--cmp) 35%,transparent),0 6px 18px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s;animation:btnIn .6s ease-out both;animation-delay:var(--d,0s)}
+.btn:hover{transform:translateY(-1px);box-shadow:inset 0 0 18px color-mix(in srgb,var(--cmp) 85%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--cmp) 50%,transparent),0 8px 22px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 0 12px color-mix(in srgb,var(--cmp) 85%,transparent),0 2px 8px rgba(0,0,0,.3)}
 .ico{flex-shrink:0;width:32px;height:32px;border-radius:50%;background:var(--txt);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .ico svg{width:16px;height:16px}
 .btn-label{flex:1;text-align:center;padding-right:32px}
 .msg{margin:14px 0 0;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--bg0) 60%,transparent);border:1px solid var(--cmp);color:var(--txt);font-size:14px;line-height:1.5}
-.footer{position:relative;z-index:1;margin-top:24px;font-size:11px;color:color-mix(in srgb,var(--txt) 55%,transparent);text-align:center;letter-spacing:.4px}
+.footer{position:relative;z-index:1;margin-top:24px;font-size:11px;color:var(--bg0);text-align:center;letter-spacing:.4px;font-weight:600}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .overlay.open{display:flex;animation:fadeIn .3s ease-out}
 .sheet{display:flex;flex-direction:column;width:100%;max-width:440px;height:80vh;background:linear-gradient(180deg,var(--acc2) 0%,var(--bg1) 35%,var(--bg0) 100%);border-radius:26px 26px 0 0;border:1px solid var(--cmp);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--cmp) 20%,transparent);overflow:hidden;animation:up .45s cubic-bezier(.2,.8,.2,1)}
@@ -93,8 +56,8 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .sheet h3{margin:0;font-family:"Playfair Display",serif;font-size:24px;font-weight:800;color:var(--txt);text-shadow:0 0 16px color-mix(in srgb,var(--soft) 50%,transparent)}
 .sheet .sub2{margin:6px 0 0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--soft)}
 .sheet-foot{flex:0 0 auto;padding:12px 20px 22px;border-top:1px solid color-mix(in srgb,var(--cmp) 40%,transparent)}
-.close{width:100%;padding:14px;border:1.5px solid var(--cmp);border-radius:14px;background:color-mix(in srgb,var(--bg0) 80%,transparent);color:var(--txt);font-weight:700;font-size:15px;cursor:pointer;font-family:Montserrat,sans-serif;box-shadow:0 0 14px color-mix(in srgb,var(--cmp) 40%,transparent)}
-.close:active{transform:translateY(3px)}
+.close{width:100%;padding:14px;border:1px solid var(--cmp);border-radius:14px;background:radial-gradient(ellipse at center,var(--bg1) 0%,var(--bg0) 80%);color:var(--txt);font-weight:700;font-size:15px;cursor:pointer;font-family:Montserrat,sans-serif;box-shadow:inset 0 0 12px color-mix(in srgb,var(--cmp) 60%,transparent)}
+.close:active{transform:translateY(2px)}
 .svc-list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px}
 .svc{display:flex;gap:14px;align-items:center;padding:14px 16px;margin-bottom:10px;border-radius:16px;background:color-mix(in srgb,var(--bg0) 55%,transparent);border:1px solid color-mix(in srgb,var(--cmp) 45%,transparent);font-size:15px;line-height:1.4;color:var(--txt);animation:svcIn .5s ease-out both}
 .svc b{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--txt),var(--cmp));color:var(--bg0);display:flex;align-items:center;justify-content:center;font-size:13px}
@@ -121,22 +84,14 @@ const ICON = {
   menu: `<svg viewBox="0 0 24 24" fill="none" stroke="#B78400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>`,
 };
 
-// Theme for this card: palette by card number (repeats every 13)
+// Theme for this card.
+// --bgg: background gradient using all 6 palette colours (dark top, light bottom)
+// --cmp: one light palette colour, used for the edge glow and the moving light line
 function themeVars(id) {
   const n = parseInt(id, 10) || 1;
   const p = PALETTES[(n - 1) % PALETTES.length];
-  const cmp = complement(p[2]);
-  return `--bg0:${p[0]};--bg1:${p[1]};--acc2:${p[2]};--acc:${p[3]};--soft:${p[4]};--txt:${p[5]};--cmp:${cmp}`;
+  return `--bg0:${p[0]};--bg1:${p[1]};--acc2:${p[2]};--acc:${p[3]};--soft:${p[4]};--txt:${p[5]};--cmp:${p[4]};--bgg:linear-gradient(180deg,${p.join(",")})`;
 }
-
-// Floating dust particles, fixed layout so each page looks consistent
-const DUST = Array.from({ length: 16 }, (_, i) => {
-  const l = (i * 37) % 100;
-  const s = 2 + (i % 3) * 1.5;
-  const t = 14 + (i % 5) * 3;
-  const dl = -(i * 1.7);
-  return `<i style="--l:${l}%;--s:${s}px;--t:${t}s;--dl:${dl}s"></i>`;
-}).join("");
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -179,7 +134,7 @@ function hoursLine(info) {
 function page(body, opts = {}) {
   const vars = opts.vars || "";
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Us</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body style="${vars}"><div class="dust" aria-hidden="true">${DUST}</div><div class="card">${body}</div>${opts.extra || ""}<p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${opts.script || ""}</body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Us</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body style="${vars}"><div class="dust" aria-hidden="true"></div><div class="card">${body}</div>${opts.extra || ""}<p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${opts.script || ""}</body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8" } }
   );
 }
@@ -306,7 +261,7 @@ export async function onRequest(context) {
   const sub = [info.category, info.area].filter(Boolean).map(esc).join(" · ");
 
   const body = `
-  <div class="emblem">${esc(String(info.name).charAt(0))}</div>
+    <div class="emblem">${esc(String(info.name).charAt(0))}</div>
     <h2 class="shop" id="shop">${esc(info.name)}</h2>
     <div class="shop-line"></div>
     ${sub ? `<p class="sub">${sub}</p>` : ""}
