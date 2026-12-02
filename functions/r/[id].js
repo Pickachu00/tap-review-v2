@@ -1,19 +1,19 @@
-// Fixed look for every card (matches the previous design the owner approved)
+// Fixed look for every card
 const FLOW_SECONDS = 1.8; // dot grid speed, lower = faster
 
-// Brand-style button colours (same as before)
+// Brand-style button colours. glow = the button's own colour, used as a soft outer light
 const BTN = {
-  google: { g: "linear-gradient(90deg,#D9A90C,#F7D54E 50%,#E9B80F)", tx: "#1B1500", glow: "rgba(255,200,40,.35)" },
-  wa:     { g: "linear-gradient(90deg,#1DB954,#5CE68F 50%,#25D366)", tx: "#ffffff", glow: "rgba(37,211,102,.35)" },
-  ig:     { g: "linear-gradient(90deg,#F58529,#DD2A7B 55%,#8134AF)", tx: "#ffffff", glow: "rgba(221,42,123,.35)" },
-  fb:     { g: "linear-gradient(90deg,#1877F2,#6AA8FF 50%,#1565D8)", tx: "#ffffff", glow: "rgba(24,119,242,.4)" },
-  menu:   { g: "linear-gradient(90deg,#0E7C6B,#3CD6B5 50%,#0E8F7A)", tx: "#ffffff", glow: "rgba(60,214,181,.35)" },
-  svc:    { g: "linear-gradient(90deg,#1E3A8A,#5B8DEF 50%,#2E5BD0)", tx: "#ffffff", glow: "rgba(91,141,239,.4)" },
+  google: { g: "linear-gradient(90deg,#D9A90C,#F7D54E 50%,#E9B80F)", tx: "#1B1500", glow: "rgba(255,200,40,.6)" },
+  wa:     { g: "linear-gradient(90deg,#1DB954,#5CE68F 50%,#25D366)", tx: "#ffffff", glow: "rgba(37,211,102,.6)" },
+  ig:     { g: "linear-gradient(90deg,#F58529,#DD2A7B 55%,#8134AF)", tx: "#ffffff", glow: "rgba(221,42,123,.6)" },
+  fb:     { g: "linear-gradient(90deg,#1877F2,#6AA8FF 50%,#1565D8)", tx: "#ffffff", glow: "rgba(24,119,242,.65)" },
+  menu:   { g: "linear-gradient(90deg,#0E7C6B,#3CD6B5 50%,#0E8F7A)", tx: "#ffffff", glow: "rgba(60,214,181,.6)" },
+  svc:    { g: "linear-gradient(90deg,#1E3A8A,#5B8DEF 50%,#2E5BD0)", tx: "#ffffff", glow: "rgba(91,141,239,.65)" },
 };
 
 const CSS = `
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 18px 26px;color:#ffffff;font-family:Montserrat,sans-serif;background:linear-gradient(180deg,#040814 0%,#0B1A3F 45%,#0550D0 100%) fixed}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:30px 18px 26px;color:#ffffff;font-family:Montserrat,sans-serif;background:linear-gradient(180deg,#040814 0%,#0B1A3F 35%,#1452C4 70%,#3B8BFF 100%) fixed}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes sweep{0%{background-position:150% 0}100%{background-position:-150% 0}}
 @keyframes shine{0%{left:-45%}55%,100%{left:120%}}
@@ -24,14 +24,16 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 @keyframes svcIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes flow{from{background-position:0 0}to{background-position:0 26px}}
-.dust{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(circle,rgba(255,255,255,.75) 1.2px,transparent 1.7px);background-size:26px 26px;animation:flow ${FLOW_SECONDS}s linear infinite}
+@keyframes twinkle{0%,100%{fill:rgba(255,230,0,.18);filter:drop-shadow(0 0 2px rgba(255,230,0,.2))}50%{fill:#FFE600;filter:drop-shadow(0 0 12px rgba(255,230,0,.85))}}
+.dust{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.6;background-size:26px 26px;animation:flow ${FLOW_SECONDS}s linear infinite}
+.dust.lt{background-image:radial-gradient(circle,#ffffff 1.2px,transparent 1.7px);-webkit-mask-image:linear-gradient(180deg,#000 15%,rgba(0,0,0,0) 60%);mask-image:linear-gradient(180deg,#000 15%,rgba(0,0,0,0) 60%)}
+.dust.dk{background-image:radial-gradient(circle,#061238 1.2px,transparent 1.7px);-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0) 40%,#000 85%);mask-image:linear-gradient(180deg,rgba(0,0,0,0) 40%,#000 85%)}
 .stars{position:relative;z-index:1;display:flex;gap:10px;justify-content:center;margin:0 0 16px}
 .star{width:50px;height:50px}
 .star.on{fill:#FFE600;filter:drop-shadow(0 0 10px rgba(255,230,0,.75))}
-.star.off{fill:rgba(255,230,0,.28)}
-.card{position:relative;z-index:1;width:100%;max-width:440px;padding:34px 24px 28px;border-radius:26px;text-align:center;background:linear-gradient(180deg,#0A1A3F 0%,#0B2D74 55%,#0A4FC4 100%);border:1px solid rgba(255,214,90,.55);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 36px rgba(255,200,60,.18);animation:rise .9s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+.star.load{fill:rgba(255,230,0,.2);animation:twinkle 1.6s ease-in-out infinite;animation-delay:var(--sd,0s)}
+.card{position:relative;z-index:1;width:100%;max-width:440px;padding:32px 24px 28px;border-radius:26px;text-align:center;background:linear-gradient(180deg,#0A1A3F 0%,#0B2D74 55%,#0A4FC4 100%);border:1px solid rgba(255,214,90,.55);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 36px rgba(255,200,60,.18);animation:rise .9s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;background:linear-gradient(120deg,transparent 30%,#FFD65A 50%,transparent 70%);background-size:250% 100%;animation:sweep 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.emblem{margin:0 auto 14px;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#ffffff,#9DB8F0 45%,#2E5BD0);color:#0B1A3F;font-family:"Playfair Display",serif;font-size:24px;font-weight:800}
 .shop{margin:0;font-family:"Playfair Display",serif;font-size:30px;font-weight:800;line-height:1.2;color:#ffffff;text-shadow:0 2px 0 rgba(0,0,0,.35);cursor:pointer;user-select:none;-webkit-user-select:none}
 .shop-line{width:56%;height:2px;margin:14px auto 0;border-radius:99px;background:linear-gradient(90deg,transparent,#FFD65A,transparent);box-shadow:0 0 12px rgba(255,214,90,.6)}
 .sub{margin:14px 0 0;font-size:12px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:#9DB8F0}
@@ -39,15 +41,15 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .dot.on{background:#5be49b;box-shadow:0 0 8px #5be49b;animation:blink 1.8s ease-in-out infinite}
 .dot.off{background:#ff6b6b;box-shadow:0 0 6px #ff6b6b}
-.btn{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 0;padding:14px 18px;border-radius:16px;border:0;background:var(--g);color:var(--tx);font-family:Montserrat,sans-serif;font-size:15px;font-weight:600;text-decoration:none;text-align:left;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 18px var(--glow);transition:transform .15s,box-shadow .15s;animation:btnIn .6s ease-out both;animation-delay:var(--d,0s)}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 0;padding:14px 18px;border-radius:16px;border:0;background:var(--g);color:var(--tx);font-family:Montserrat,sans-serif;font-size:15px;font-weight:600;text-decoration:none;text-align:left;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 22px rgba(0,0,0,.35),0 0 24px var(--glow);transition:transform .15s,box-shadow .15s;animation:btnIn .6s ease-out both;animation-delay:var(--d,0s)}
 .btn::before{content:"";position:absolute;top:0;bottom:0;left:-45%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
-.btn:hover{transform:translateY(-1px)}
-.btn:active{transform:translateY(2px)}
+.btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 26px rgba(0,0,0,.4),0 0 30px var(--glow)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 10px rgba(0,0,0,.3),0 0 14px var(--glow)}
 .ico{flex-shrink:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:var(--tx)}
 .ico svg{width:24px;height:24px}
 .btn-label{flex:1;text-align:center;padding-right:30px}
 .msg{margin:14px 0 0;padding:14px;border-radius:14px;background:rgba(4,8,20,.45);border:1px solid rgba(255,214,90,.45);color:#ffffff;font-size:14px;line-height:1.5}
-.footer{position:relative;z-index:1;margin-top:24px;font-size:11px;color:rgba(255,255,255,.6);text-align:center;letter-spacing:.4px}
+.footer{position:relative;z-index:1;margin-top:24px;font-size:11px;color:rgba(255,255,255,.7);text-align:center;letter-spacing:.4px}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .overlay.open{display:flex;animation:fadeIn .3s ease-out}
 .sheet{display:flex;flex-direction:column;width:100%;max-width:440px;height:80vh;background:linear-gradient(180deg,#0A1A3F 0%,#0B2D74 55%,#0A4FC4 100%);border-radius:26px 26px 0 0;border:1px solid rgba(255,214,90,.55);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.6);overflow:hidden;animation:up .45s cubic-bezier(.2,.8,.2,1)}
@@ -56,7 +58,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .sheet h3{margin:0;font-family:"Playfair Display",serif;font-size:24px;font-weight:800;color:#ffffff}
 .sheet .sub2{margin:6px 0 0;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#9DB8F0}
 .sheet-foot{flex:0 0 auto;padding:12px 20px 22px;border-top:1px solid rgba(255,214,90,.35)}
-.close{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#D9A90C,#F7D54E 50%,#E9B80F);color:#1B1500;font-weight:700;font-size:15px;cursor:pointer;font-family:Montserrat,sans-serif}
+.close{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#D9A90C,#F7D54E 50%,#E9B80F);color:#1B1500;font-weight:700;font-size:15px;cursor:pointer;font-family:Montserrat,sans-serif;box-shadow:0 0 18px rgba(255,200,40,.5)}
 .close:active{transform:translateY(2px)}
 .svc-list{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 20px}
 .svc{display:flex;gap:14px;align-items:center;padding:14px 16px;margin-bottom:10px;border-radius:16px;background:rgba(4,8,20,.35);border:1px solid rgba(255,214,90,.35);font-size:15px;line-height:1.4;color:#ffffff;animation:svcIn .5s ease-out both}
@@ -84,12 +86,20 @@ const ICON = {
   menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>`,
 };
 
-const STAR = `<svg class="star %CLS%" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>`;
+const STAR = `<svg class="star %CLS%" style="%STYLE%" viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>`;
 
+// Filled stars glow steadily. The rest pulse softly, like reviews still loading.
+// Default is 3 filled stars when info.rating is not set.
 function starsHtml(rating) {
-  const r = Math.min(5, Math.max(0, Math.round(Number(rating) || 5)));
+  const r = Math.min(5, Math.max(0, Math.round(Number(rating ?? 3))));
   let out = "";
-  for (let i = 1; i <= 5; i++) out += STAR.replace("%CLS%", i <= r ? "on" : "off");
+  for (let i = 1; i <= 5; i++) {
+    if (i <= r) {
+      out += STAR.replace("%CLS%", "on").replace("%STYLE%", "");
+    } else {
+      out += STAR.replace("%CLS%", "load").replace("%STYLE%", `--sd:${((i - r - 1) * 0.3).toFixed(1)}s`);
+    }
+  }
   return `<div class="stars" aria-label="${r} of 5 stars">${out}</div>`;
 }
 
@@ -133,7 +143,7 @@ function hoursLine(info) {
 
 function page(body, opts = {}) {
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Us</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="dust" aria-hidden="true"></div>${opts.top || ""}<div class="card">${body}</div>${opts.extra || ""}<p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${opts.script || ""}</body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Us</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="dust lt" aria-hidden="true"></div><div class="dust dk" aria-hidden="true"></div>${opts.top || ""}<div class="card">${body}</div>${opts.extra || ""}<p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${opts.script || ""}</body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8" } }
   );
 }
@@ -262,7 +272,6 @@ export async function onRequest(context) {
   const sub = [info.category, info.area].filter(Boolean).map(esc).join(" · ");
 
   const body = `
-    <div class="emblem">${esc(String(info.name).charAt(0))}</div>
     <h2 class="shop" id="shop">${esc(info.name)}</h2>
     <div class="shop-line"></div>
     ${sub ? `<p class="sub">${sub}</p>` : ""}
