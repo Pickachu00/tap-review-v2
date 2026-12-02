@@ -1,20 +1,13 @@
-// 13 palettes, each as 6 hex colours from darkest to lightest.
-// Card n uses palette ((n - 1) % 13) + 1, so 14 is the same as 1.
-const PALETTES = [
-  ["#0A1F44", "#0D3E7C", "#1579E6", "#5BAFF9", "#B9DEFF", "#EAF6FF"], // Glacier Blue
-  ["#2B010B", "#540012", "#8F001A", "#D4193C", "#FF6B7A", "#FFE7EA"], // Cherry Cola
-  ["#0B2A3D", "#104E6F", "#1E7EA0", "#4DB6D6", "#A9E4F7", "#E6F8FF"], // Arctic Ice
-  ["#091747", "#0D2C8E", "#1746A2", "#3B82F6", "#7DB2FF", "#E6F0FF"], // Royal Sapphire
-  ["#004D4D", "#007E7A", "#00B3A6", "#34DCC7", "#A6F4EA", "#E8FFFB"], // Tropical Aqua
-  ["#381A27", "#6E2D40", "#98546D", "#C27C92", "#E7A9BA", "#F7E4E9"], // Dusty Rose
-  ["#0B1405", "#1F3D0D", "#4A7C0E", "#8FD728", "#C7F45B", "#EAFED6"], // Cyber Lime
-  ["#4B2E83", "#6C44D9", "#9671F6", "#BCA6FF", "#DDD0FF", "#F5F2FF"], // Lavender
-  ["#24103D", "#4B1E7A", "#7038A5", "#A56DE2", "#D6B6F5", "#F3E8FF"], // Amethyst
-  ["#3B1F0E", "#6A2E14", "#A14E22", "#D2693C", "#E8A067", "#FCE9D8"], // Burnt Copper
-  ["#071D16", "#0E3B2E", "#174D38", "#2E7D5B", "#5EBE97", "#D6F7E8"], // Midnight Emerald
-  ["#351016", "#A52E36", "#E25454", "#FF806A", "#FFB29D", "#FFE5DE"], // Sunset Coral
-  ["#1B3B1A", "#2E5D2C", "#5B8F43", "#8FCF6A", "#C7E9A5", "#F3FBE6"], // Pistachio
-];
+// One theme for every card: Dusty Rose palette (darkest to lightest).
+// To change the theme for all cards, edit only these 6 colours.
+const P = ["#381A27", "#6E2D40", "#98546D", "#C27C92", "#E7A9BA", "#F7E4E9"];
+
+const THEME_VARS =
+  `--bg0:${P[0]};--bg1:${P[1]};--acc2:${P[2]};--acc:${P[3]};--soft:${P[4]};--txt:${P[5]};--cmp:${P[4]};` +
+  `--bgg:linear-gradient(180deg,${P.join(",")})`;
+
+// Speed of the dot grid flow (seconds per one full cycle). Lower = faster.
+const FLOW_SECONDS = 1.8;
 
 const CSS = `
 *{box-sizing:border-box}
@@ -29,8 +22,8 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 @keyframes svcIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes flow{from{background-position:0 0}to{background-position:0 26px}}
-.dust{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(circle,var(--acc) 1.3px,transparent 1.8px);background-size:26px 26px;animation:flow 5s linear infinite}
-.card{position:relative;z-index:1;width:100%;max-width:440px;padding:34px 24px 26px;border-radius:26px;text-align:center;background:linear-gradient(180deg,var(--acc2) 0%,var(--bg1) 45%,var(--bg0) 100%);border:1px solid color-mix(in srgb,var(--cmp) 50%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--cmp) 14%,transparent),inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:rise .9s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+.dust{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(circle,var(--acc) 1.3px,transparent 1.8px);background-size:26px 26px;animation:flow ${FLOW_SECONDS}s linear infinite}
+.card{position:relative;z-index:1;width:100%;max-width:440px;padding:34px 24px 26px;border-radius:26px;text-align:center;background:linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 50%,var(--acc2) 100%);border:1px solid color-mix(in srgb,var(--cmp) 50%,transparent);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--cmp) 14%,transparent),inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:rise .9s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;background:linear-gradient(120deg,transparent 30%,var(--cmp) 50%,transparent 70%);background-size:250% 100%;animation:sweep 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .emblem{margin:0 auto 14px;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,var(--txt),var(--soft) 45%,var(--acc));color:var(--bg0);font-family:"Playfair Display",serif;font-size:24px;font-weight:800;animation:breathe 3.6s ease-in-out infinite}
 .shop{margin:0;font-family:"Playfair Display",serif;font-size:30px;font-weight:800;line-height:1.2;letter-spacing:.3px;color:var(--txt);text-shadow:0 0 22px color-mix(in srgb,var(--soft) 60%,transparent),0 2px 0 rgba(0,0,0,.35);cursor:pointer;user-select:none;-webkit-user-select:none}
@@ -50,7 +43,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .footer{position:relative;z-index:1;margin-top:24px;font-size:11px;color:var(--bg0);text-align:center;letter-spacing:.4px;font-weight:600}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center;z-index:50}
 .overlay.open{display:flex;animation:fadeIn .3s ease-out}
-.sheet{display:flex;flex-direction:column;width:100%;max-width:440px;height:80vh;background:linear-gradient(180deg,var(--acc2) 0%,var(--bg1) 35%,var(--bg0) 100%);border-radius:26px 26px 0 0;border:1px solid var(--cmp);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--cmp) 20%,transparent);overflow:hidden;animation:up .45s cubic-bezier(.2,.8,.2,1)}
+.sheet{display:flex;flex-direction:column;width:100%;max-width:440px;height:80vh;background:linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 50%,var(--acc2) 100%);border-radius:26px 26px 0 0;border:1px solid var(--cmp);border-bottom:0;box-shadow:0 -20px 60px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--cmp) 20%,transparent);overflow:hidden;animation:up .45s cubic-bezier(.2,.8,.2,1)}
 .sheet-head{flex:0 0 auto;padding:18px 22px 14px;text-align:center;border-bottom:1px solid color-mix(in srgb,var(--cmp) 40%,transparent)}
 .grip{width:44px;height:4px;border-radius:99px;background:var(--cmp);margin:0 auto 12px}
 .sheet h3{margin:0;font-family:"Playfair Display",serif;font-size:24px;font-weight:800;color:var(--txt);text-shadow:0 0 16px color-mix(in srgb,var(--soft) 50%,transparent)}
@@ -83,15 +76,6 @@ const ICON = {
   svc: `<svg viewBox="0 0 24 24" fill="none" stroke="#B78400" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>`,
   menu: `<svg viewBox="0 0 24 24" fill="none" stroke="#B78400" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>`,
 };
-
-// Theme for this card.
-// --bgg: background gradient using all 6 palette colours (dark top, light bottom)
-// --cmp: one light palette colour, used for the edge glow and the moving light line
-function themeVars(id) {
-  const n = parseInt(id, 10) || 1;
-  const p = PALETTES[(n - 1) % PALETTES.length];
-  return `--bg0:${p[0]};--bg1:${p[1]};--acc2:${p[2]};--acc:${p[3]};--soft:${p[4]};--txt:${p[5]};--cmp:${p[4]};--bgg:linear-gradient(180deg,${p.join(",")})`;
-}
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -132,9 +116,8 @@ function hoursLine(info) {
 }
 
 function page(body, opts = {}) {
-  const vars = opts.vars || "";
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Us</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body style="${vars}"><div class="dust" aria-hidden="true"></div><div class="card">${body}</div>${opts.extra || ""}<p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${opts.script || ""}</body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review Us</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body style="${THEME_VARS}"><div class="dust" aria-hidden="true"></div><div class="card">${body}</div>${opts.extra || ""}<p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${opts.script || ""}</body></html>`,
     { headers: { "content-type": "text/html; charset=utf-8" } }
   );
 }
@@ -216,8 +199,6 @@ export async function onRequest(context) {
 
   if (!id) return new Response("Card not found", { status: 404 });
 
-  const vars = themeVars(id);
-
   const activated = await env.TAPREVIEW.get("pin:" + id);
   if (!activated) {
     return Response.redirect(new URL("/activate?card=" + id, request.url).href, 302);
@@ -228,7 +209,7 @@ export async function onRequest(context) {
 
   const info = JSON.parse((await env.TAPREVIEW.get("info:" + id)) || "{}");
   if (!info.name) {
-    return page(`<p class="msg">This card is not set up yet.</p>`, { vars });
+    return page(`<p class="msg">This card is not set up yet.</p>`);
   }
 
   let n = 0;
@@ -304,5 +285,5 @@ export async function onRequest(context) {
 })();
 </script>`;
 
-  return page(body, { vars, script, extra });
+  return page(body, { script, extra });
 }
