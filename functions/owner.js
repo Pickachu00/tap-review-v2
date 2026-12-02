@@ -252,4 +252,319 @@ function safeEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return
+  return diff === 0;
+}
+
+// YYYY-MM-DD in IST
+export function istDay(ts) {
+  return new Date(ts + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+export function istToday() {
+  return istDay(Date.now());
+}
+
+export function isSet(info, k) {
+  if (k === "google") return !!info.google;
+  if (k === "wa") return !!info.whatsapp;
+  if (k === "ig") return !!info.instagram;
+  if (k === "fb") return !!info.facebook;
+  if (k === "menu") return Array.isArray(info.menuItems) && info.menuItems.length > 0;
+  if (k === "services") return Array.isArray(info.services) && info.services.length > 0;
+  return false;
+}
+
+export function htmlResponse(html, headers = {}) {
+  return new Response(html, {
+    headers: Object.assign({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }, headers),
+  });
+}
+
+export function statHtml(n, label, extra = "") {
+  return `<div class="stat"><b data-count="${n}">${n}</b><span>${esc(label)}</span>${extra}</div>`;
+}
+
+// entries: [["YYYY-MM-DD", count], ...]
+export function barsHtml(entries) {
+  const max = Math.max(1, ...entries.map(([, n]) => n));
+  const cols = entries.map(([k, n], i) => {
+    const h = n ? Math.max(4, Math.round((n / max) * 130)) : 3;
+    return `<div class="col"><span class="val">${n || ""}</span><div class="fill" style="height:${h}px;animation-delay:${(i * 0.04).toFixed(2)}s"></div><span class="lb">${esc(k.slice(8))}</span></div>`;
+  }).join("");
+  return `<div class="bars">${cols}</div>`;
+}
+
+// parts: [{label, value, color}]
+export function donut(parts) {
+  const total = parts.reduce((s, p) => s + p.value, 0);
+  const R = 60, C = 2 * Math.PI * R;
+  let off = 0;
+  const segs = parts.filter((p) => p.value > 0).map((p) => {
+    const len = (C * p.value) / total;
+    const seg = `<circle r="${R}" cx="80" cy="80" fill="none" stroke="${p.color}" stroke-width="22" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 80 80)"/>`;
+    off += len;
+    return seg;
+  }).join("");
+  return `<svg viewBox="0 0 160 160" class="donut" role="img" aria-label="Button clicks"><circle r="${R}" cx="80" cy="80" fill="none" stroke="rgba(245,215,106,.08)" stroke-width="22"/>${segs}<text x="80" y="78" text-anchor="middle" class="dn">${total}</text><text x="80" y="97" text-anchor="middle" class="dl">clicks</text></svg>`;
+}
+
+export function legend(parts) {
+  const total = parts.reduce((s, p) => s + p.value, 0) || 1;
+  const rows = parts.map((p) =>
+    `<div><span class="sw" style="background:${p.color}"></span>${esc(p.label)}<b>${p.value} · ${Math.round((p.value / total) * 100)}%</b></div>`
+  ).join("");
+  return `<div class="legend">${rows}</div>`;
+}
+
+export function layout(active, title, body, extraScript = "") {
+  const link = (key, href, label) =>
+    `<a href="${href}" class="${active === key ? "active" : ""}"><span class="dot-i"></span>${label}</a>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${BASE_CSS}</style></head><body>
+<div class="boot" id="boot"><div class="pulse"></div></div>
+<header class="topbar"><button class="burger" id="burger" type="button" aria-label="Open menu"><i></i><i></i><i></i></button><span class="tb-title">Owner Panel</span></header>
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer"><p class="nav-label">Navigation</p><div class="nav">${link("home", "/owner?view=home", "Home")}${link("data", "/owner?view=data", "Data")}</div><a class="logout" href="/owner?logout=1">Log out</a></nav>
+<main class="main">${body}</main>
+<p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>
+<script>${SHELL_JS}</script>${extraScript}
+</body></html>`;
+}
+
+function authPage(body, opts = {}) {
+  const refresh = opts.refresh ? `<meta http-equiv="refresh" content="${opts.refresh}">` : "";
+  return htmlResponse(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">${refresh}<title>Owner Login</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${BASE_CSS}</style></head><body><div class="auth"><div class="card">${body}</div><p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p></div>${opts.script || ""}</body></html>`,
+    opts.headers || {}
+  );
+}
+
+function orbitCells(state) {
+  return [0, 1, 2, 3].map((i) => {
+    const x = (i - 1.5) * 70;
+    const d = i === 1 || i === 2 ? 0 : 0.2;
+    return `<span class="cell" style="--x:${x}px;--d:${d}s"></span>`;
+  }).join("");
+}
+
+function loginBody(notice, state) {
+  return `
+    <p class="brand">Restricted Access</p>
+    <h1>Owner Panel</h1>
+    <p class="sub-c">Enter owner password</p>
+    ${notice ? `<p class="msg">${esc(notice)}</p>` : ""}
+    <form method="POST" id="authForm">
+      <label for="pass">Password</label>
+      <input class="field" id="pass" type="password" name="pass" autocomplete="current-password" required>
+      <div class="pin-wrap ${state}" id="pinWrap"><div class="stage">${orbitCells(state)}</div></div>
+      <p class="verify" id="verify"><span class="ring"></span><span>Verifying</span></p>
+      <button class="btn-main" id="btn" type="submit">Enter</button>
+    </form>`;
+}
+
+function okLoginBody() {
+  return `
+    <p class="brand">Restricted Access</p>
+    <h1>Access granted</h1>
+    <p class="sub-c">Welcome back</p>
+    <div class="pin-wrap ok"><div class="stage">${orbitCells("ok")}</div></div>
+    <p class="status-ok">Opening dashboard…</p>`;
+}
+
+function redirect(location, status = 303) {
+  return new Response(null, { status, headers: { Location: location } });
+}
+
+async function loadDashboard(env) {
+  const list = await env.TAPREVIEW.list({ prefix: "pin:" });
+  const ids = list.keys.map((k) => k.name.slice(4)).sort((a, b) => Number(a) - Number(b));
+
+  const infos = {};
+  for (const id of ids) {
+    infos[id] = JSON.parse((await env.TAPREVIEW.get("info:" + id)) || "{}");
+  }
+
+  const d = {
+    ids, infos,
+    scans: {}, clicks: {}, btn: {}, countries: [],
+    totals: { scans: 0, last7: 0, prev7: 0, clicks: 0, clicks7: 0 },
+    daily: {}, dailyClicks: {},
+  };
+
+  const now = Date.now();
+  for (let i = 13; i >= 0; i--) {
+    const k = istDay(now - i * 86400000);
+    d.daily[k] = 0;
+    d.dailyClicks[k] = 0;
+  }
+
+  if (env.DB) {
+    const since14 = now - 14 * 86400000;
+    const since7 = now - 7 * 86400000;
+
+    const all = await env.DB.prepare(
+      "SELECT card, COUNT(*) AS n, MAX(ts) AS last FROM scans GROUP BY card"
+    ).all();
+    for (const r of all.results) d.scans[r.card] = { n: r.n, last: r.last };
+    d.totals.scans = all.results.reduce((s, r) => s + r.n, 0);
+
+    const w = await env.DB.prepare("SELECT COUNT(*) AS n FROM scans WHERE ts >= ?").bind(since7).first();
+    d.totals.last7 = w ? w.n : 0;
+
+    const p = await env.DB.prepare("SELECT COUNT(*) AS n FROM scans WHERE ts >= ? AND ts < ?")
+      .bind(since14, since7).first();
+    d.totals.prev7 = p ? p.n : 0;
+
+    const dayRows = await env.DB.prepare("SELECT ts FROM scans WHERE ts >= ?").bind(since14).all();
+    for (const r of dayRows.results) {
+      const k = istDay(r.ts);
+      if (k in d.daily) d.daily[k]++;
+    }
+
+    const cRows = await env.DB.prepare(
+      "SELECT country, COUNT(*) AS n FROM scans GROUP BY country ORDER BY n DESC LIMIT 6"
+    ).all();
+    d.countries = cRows.results.map((r) => [r.country || "Unknown", r.n]);
+
+    const cl = await env.DB.prepare("SELECT card, btn, COUNT(*) AS n FROM clicks GROUP BY card, btn").all();
+    for (const r of cl.results) {
+      d.clicks[r.card] = d.clicks[r.card] || {};
+      d.clicks[r.card][r.btn] = r.n;
+      d.btn[r.btn] = (d.btn[r.btn] || 0) + r.n;
+      d.totals.clicks += r.n;
+    }
+
+    const c7 = await env.DB.prepare("SELECT COUNT(*) AS n FROM clicks WHERE ts >= ?").bind(since7).first();
+    d.totals.clicks7 = c7 ? c7.n : 0;
+
+    const cDay = await env.DB.prepare("SELECT ts FROM clicks WHERE ts >= ?").bind(since14).all();
+    for (const r of cDay.results) {
+      const k = istDay(r.ts);
+      if (k in d.dailyClicks) d.dailyClicks[k]++;
+    }
+  }
+  return d;
+}
+
+function homeView(d) {
+  const t = d.totals;
+  const incomplete = d.ids.filter((id) => !d.infos[id].name).length;
+
+  let trend = "";
+  if (t.prev7 > 0) {
+    const ch = Math.round(((t.last7 - t.prev7) / t.prev7) * 100);
+    trend = `<span class="trend ${ch >= 0 ? "up" : "down"}">${ch >= 0 ? "▲" : "▼"} ${Math.abs(ch)}% vs last week</span>`;
+  } else if (t.last7 > 0) {
+    trend = `<span class="trend up">▲ New this week</span>`;
+  }
+
+  const parts = BTN_KEYS.map((k, i) => ({ label: BTN_LABELS[k], value: d.btn[k] || 0, color: PIE[i] }));
+
+  const countries = d.countries.length
+    ? `<table class="t"><tr><th>Country</th><th>Scans</th></tr>${d.countries.map(([c, n]) => `<tr><td>${esc(c)}</td><td class="n">${n}</td></tr>`).join("")}</table>`
+    : `<p class="empty">No scans yet.</p>`;
+
+  return `
+    <h1 class="h1">Overview</h1>
+    <p class="sub">Live numbers · India time</p>
+    <div class="grid">
+      ${statHtml(d.ids.length, "Activated cards")}
+      ${statHtml(incomplete, "Incomplete setup")}
+      ${statHtml(t.scans, "Total scans")}
+      ${statHtml(t.last7, "Scans · 7 days", trend)}
+      ${statHtml(t.clicks, "Button clicks")}
+      ${statHtml(t.clicks7, "Clicks · 7 days")}
+    </div>
+    <div class="panel"><h2>Scans · last 14 days</h2>${barsHtml(Object.entries(d.daily))}</div>
+    <div class="panel"><h2>Button clicks · all cards</h2><div class="donut-row">${donut(parts)}${legend(parts)}</div></div>
+    <div class="panel"><h2>Scans by country</h2>${countries}</div>`;
+}
+
+function dataView(d) {
+  const rows = d.ids.map((id, i) => {
+    const info = d.infos[id];
+    const s = d.scans[id];
+    const c = d.clicks[id] ? Object.values(d.clicks[id]).reduce((a, b) => a + b, 0) : 0;
+    const complete = !!info.name;
+    const badge = complete
+      ? `<span class="badge b-on">Active</span>`
+      : `<span class="badge b-warn">Incomplete</span>`;
+    const hay = (id + " " + (info.name || "") + " " + (info.area || "")).toLowerCase();
+    return `<a class="row" href="/e/${esc(id)}" data-s="${esc(hay)}" style="animation-delay:${(i * 0.04).toFixed(2)}s">
+      <span class="no">${esc(id)}</span>
+      <span><span class="nm">${esc(info.name || "Not set up")}</span>${badge}<span class="meta" style="display:block">${esc(info.area || "—")}${info.category ? " · " + esc(info.category) : ""}</span></span>
+      <span class="num"><div>${s ? s.n : 0}<small>scans</small></div><div style="margin-top:6px">${c}<small>clicks</small></div></span>
+    </a>`;
+  }).join("");
+
+  return `
+    <h1 class="h1">Cards</h1>
+    <p class="sub">${d.ids.length} activated · tap a card to open its profile</p>
+    <input class="search" id="q" type="search" placeholder="Search by number, name or area">
+    <div id="list">${rows || `<p class="empty">No activated cards yet.</p>`}</div>
+    <p class="empty" id="none" style="display:none">No match</p>`;
+}
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+
+  if (url.searchParams.get("logout") === "1") {
+    const token = getCookie(request, "tr_owner");
+    if (token) await env.TAPREVIEW.delete("owner:" + token);
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: "/owner",
+        "Set-Cookie": "tr_owner=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0",
+      },
+    });
+  }
+
+  if (request.method === "POST") {
+    const form = await request.formData();
+
+    if (form.get("action") === "reset") {
+      if (!(await isOwner(request, env))) return redirect("/owner");
+      const card = String(form.get("card") || "").replace(/\D/g, "").slice(0, 6);
+      if (card) {
+        await env.TAPREVIEW.delete(card);
+        await env.TAPREVIEW.delete("pin:" + card);
+        await env.TAPREVIEW.delete("info:" + card);
+        await env.TAPREVIEW.delete("fail:" + card);
+      }
+      return redirect("/owner?view=data");
+    }
+
+    // Login
+    const pass = String(form.get("pass") || "");
+    const expected = env.OWNER_PASS || "";
+
+    // Small delay on every attempt slows brute force
+    await new Promise((r) => setTimeout(r, 800));
+
+    if (!expected || !safeEqual(pass, expected)) {
+      return authPage(loginBody("Wrong password.", "bad"), { script: LOGIN_SCRIPT });
+    }
+
+    const token = crypto.randomUUID();
+    await env.TAPREVIEW.put("owner:" + token, "1", { expirationTtl: 3600 });
+    return authPage(okLoginBody(), {
+      refresh: "2;url=/owner",
+      headers: {
+        "Set-Cookie": `tr_owner=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=3600`,
+      },
+    });
+  }
+
+  if (!(await isOwner(request, env))) {
+    return authPage(loginBody("", ""), { script: LOGIN_SCRIPT });
+  }
+
+  const data = await loadDashboard(env);
+  if (url.searchParams.get("view") === "data") {
+    return htmlResponse(layout("data", "Owner Panel · Cards", dataView(data), DATA_SCRIPT));
+  }
+  return htmlResponse(layout("home", "Owner Panel", homeView(data)));
+}
+
+export { BTN_KEYS, BTN_LABELS, PIE };
