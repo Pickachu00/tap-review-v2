@@ -1,54 +1,45 @@
 const CSS = `
 *{box-sizing:border-box}
-html{background:#040a1c}
-body{margin:0;min-height:100vh;padding:28px 18px 20px;display:flex;flex-direction:column;align-items:center;color:#fff;font-family:Montserrat,sans-serif;background:radial-gradient(circle at 15% 8%,rgba(255,230,0,.10),transparent 40%),radial-gradient(circle at 85% 92%,rgba(0,140,255,.30),transparent 45%),linear-gradient(180deg,#040a1c 0%,#06245e 55%,#0050c8 100%);background-attachment:fixed;overflow-x:hidden}
-body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:-1}
-body::before{width:380px;height:380px;top:-140px;left:-120px;background:rgba(255,230,0,.14);animation:float1 16s ease-in-out infinite}
-body::after{width:420px;height:420px;bottom:-160px;right:-140px;background:rgba(0,160,255,.28);animation:float2 19s ease-in-out infinite}
-@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,40px)}}
-@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-60px)}}
-.stars{margin:0 0 18px;font-size:40px;line-height:1;letter-spacing:4px}
-.star-on{color:#ffe600;text-shadow:0 0 14px rgba(255,230,0,.6);animation:starPulse 2.4s ease-in-out infinite;display:inline-block}
-.star-off{color:#fff;animation:starBlink 1.6s steps(2,start) infinite;display:inline-block}
-.star-off:nth-child(4){animation-delay:.4s}
-@keyframes starPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-@keyframes starBlink{0%,100%{color:#fff;opacity:1}50%{color:#ffe600;opacity:.4}}
-.card{position:relative;overflow:hidden;width:100%;max-width:440px;padding:26px 22px 24px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,rgba(10,42,110,.55) 0%,rgba(0,80,200,.35) 100%);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);animation:rise .9s ease-out both}
-.still .card{animation:none}
-.card::before{content:"";position:absolute;inset:0;border-radius:22px;padding:1px;background:linear-gradient(120deg,transparent 30%,rgba(255,230,0,.9) 50%,transparent 70%);background-size:250% 100%;animation:borderSweep 4s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.card::after{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);background-size:250% 100%;animation:cardShine 7s linear infinite;pointer-events:none}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes borderSweep{0%{background-position:150% 0}100%{background-position:-150% 0}}
-@keyframes cardShine{0%{background-position:150% 0}100%{background-position:-150% 0}}
-h1{margin:0 0 18px;text-align:center;font-family:"Playfair Display",serif;font-size:28px;font-weight:800;color:transparent;background:linear-gradient(90deg,#ffffff 0%,#ffe600 40%,#ffffff 60%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;animation:textShine 5s linear infinite}
-@keyframes textShine{to{background-position:200% center}}
-.head{padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid rgba(120,160,255,.35);font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:#9fb6e8}
-.status{margin:0 0 6px;padding:12px;border-radius:12px;background:rgba(40,160,90,.18);border:1px solid rgba(80,220,140,.5);color:#8ff0b8;font-size:14px;line-height:1.5;box-shadow:0 0 18px rgba(80,220,140,.15)}
-.msg{margin:0 0 6px;padding:14px;border-radius:12px;background:rgba(255,230,0,.08);border:1px solid rgba(255,230,0,.45);color:#ffe600;font-size:14px;line-height:1.5;box-shadow:0 0 18px rgba(255,230,0,.12)}
-label{display:block;margin:14px 0 6px;font-size:13px;font-weight:500;color:#c3d3f5}
-.hint{margin:-2px 0 6px;font-size:11px;color:#9fb6e8;letter-spacing:.3px;line-height:1.5}
-input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1.5px solid rgba(180,205,255,.45);background:rgba(4,11,34,.55);color:#fff;font-family:Montserrat,sans-serif;font-size:15px;color-scheme:dark;transition:border-color .25s,box-shadow .25s,background .25s}
+:root{--cream:#FFF3C2;--gold1:#B78400;--gold2:#F5D76A;--mute:#CDBB8A;--ok:#5be49b;--bad:#ff6b6b;--line:rgba(245,215,106,.18)}
+body{margin:0;min-height:100vh;padding:32px 18px 28px;display:flex;flex-direction:column;align-items:center;color:var(--cream);font-family:Montserrat,sans-serif;background:radial-gradient(900px 520px at 50% -12%,rgba(245,215,106,.14),transparent 62%),radial-gradient(640px 420px at 100% 110%,rgba(183,132,0,.2),transparent 60%),linear-gradient(180deg,#0b0802 0%,#2B1D00 62%,#4A3200 100%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(245,215,106,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes sweep{0%{background-position:150% 0}100%{background-position:-150% 0}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes sweepBtn{0%{left:-75%}60%,100%{left:125%}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0}to{opacity:1}}
+.card{position:relative;z-index:1;width:100%;max-width:440px;padding:32px 24px 26px;border-radius:26px;background:linear-gradient(160deg,rgba(43,29,0,.8),rgba(11,8,2,.92));border:1px solid rgba(245,215,106,.22);box-shadow:0 30px 80px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,243,194,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:rise .9s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;background:linear-gradient(120deg,transparent 30%,rgba(245,215,106,.9) 50%,transparent 70%);background-size:250% 100%;animation:sweep 5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 10px;color:var(--gold2);font-size:11px;letter-spacing:4px;text-transform:uppercase}
+.brand::before,.brand::after{content:"";width:36px;height:1px;background:linear-gradient(90deg,transparent,var(--gold2))}
+.brand::after{transform:scaleX(-1)}
+h1{margin:0 0 6px;text-align:center;font-family:"Playfair Display",serif;font-size:26px;font-weight:800;color:transparent;background:linear-gradient(90deg,#FFF3C2 0%,#F5D76A 45%,#FFF3C2 70%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;animation:shine 6s linear infinite}
+.head{margin:14px 0 6px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mute)}
+.status{margin:12px 0 6px;padding:12px 14px;border-radius:14px;background:rgba(91,228,155,.08);border:1px solid rgba(91,228,155,.4);color:var(--ok);font-size:13px;line-height:1.5}
+.msg{margin:12px 0 6px;padding:14px;border-radius:14px;background:rgba(245,215,106,.07);border:1px solid rgba(245,215,106,.35);color:var(--gold2);font-size:13px;line-height:1.5}
+label{display:block;margin:18px 0 8px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}
+.hint{margin:-2px 0 8px;font-size:11px;color:var(--mute);letter-spacing:.3px;line-height:1.6}
+input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1px solid rgba(245,215,106,.25);background:rgba(11,8,2,.6);color:var(--cream);font-family:Montserrat,sans-serif;font-size:15px;color-scheme:dark;transition:border-color .25s,box-shadow .25s,background .25s}
 textarea{resize:vertical;line-height:1.5}
-input:focus,select:focus,textarea:focus{outline:none;border-color:#ffe600;background:rgba(4,11,34,.8);box-shadow:0 0 16px rgba(255,230,0,.45)}
-select option{background:#06245e;color:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold2);background:rgba(11,8,2,.85);box-shadow:0 0 0 4px rgba(245,215,106,.12)}
+select option{background:#2B1D00;color:var(--cream)}
 .hrs{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .hr{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center}
-.hr .day{font-size:13px;font-weight:600;color:#ffe600}
+.hr .day{font-size:12px;font-weight:700;color:var(--gold2)}
 .hr input[type=time]{padding:9px 8px;font-size:14px}
 .hr.closed input[type=time]{opacity:.35}
-.hr .cl{grid-column:1/-1;font-size:12px;color:#c3d3f5;display:flex;align-items:center;gap:6px}
-.hr .cl input{width:auto;margin:0}
-button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;font-family:Montserrat,sans-serif;font-size:16px;font-weight:700;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,opacity .2s}
+.hr .cl{grid-column:1/-1;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px;margin:0}
+.hr .cl input{width:auto;margin:0;accent-color:#F5D76A}
+button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:16px;font-family:Montserrat,sans-serif;font-size:15px;font-weight:700;letter-spacing:.5px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s,opacity .2s,box-shadow .2s}
 button:active{transform:scale(.98)}
-button:disabled{opacity:.7;cursor:wait}
-.save{background:linear-gradient(90deg,#d4a80c,#f5c518 50%,#ffe600);color:#111;animation:glow 2.8s ease-in-out infinite;--glow:rgba(245,197,24,.75)}
-.save::after{content:"";position:absolute;top:0;left:-75%;width:50%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.6),transparent);animation:btnShine 2.8s ease-in-out infinite;pointer-events:none}
-@keyframes btnShine{0%{left:-75%}60%,100%{left:125%}}
-.reset{margin-top:12px;background:rgba(160,20,40,.25);color:#ff8a8a;border:1px solid rgba(255,90,90,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-@keyframes glow{0%,100%{box-shadow:0 0 6px var(--glow)}50%{box-shadow:0 0 22px var(--glow)}}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,24px);opacity:0;width:max-content;max-width:90%;padding:14px 22px;border-radius:14px;background:rgba(8,28,70,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(80,220,140,.6);color:#8ff0b8;font-size:14px;font-weight:600;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 20px rgba(80,220,140,.25);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:10}
+button:disabled{opacity:.6;cursor:wait}
+.save{color:#1a1200;background:linear-gradient(90deg,#B78400,#F5D76A);box-shadow:0 10px 30px rgba(245,215,106,.22)}
+.save::after{content:"";position:absolute;top:0;left:-75%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:sweepBtn 3s ease-in-out infinite;pointer-events:none}
+.reset{margin-top:12px;background:rgba(255,107,107,.08);color:#ffb4b4;border:1px solid rgba(255,107,107,.45);box-shadow:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,24px);opacity:0;width:max-content;max-width:90%;padding:14px 22px;border-radius:14px;background:rgba(11,8,2,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(91,228,155,.55);color:var(--ok);font-size:14px;font-weight:600;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:10}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.footer{margin-top:22px;font-size:12px;color:#7f93c4;text-align:center;letter-spacing:.3px}
+.footer{margin-top:22px;font-size:11px;color:#8a7650;text-align:center;letter-spacing:.4px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 `;
 
@@ -166,12 +157,11 @@ function getCookie(request, name) {
 }
 
 function page(body, opts = {}) {
-  const bodyClass = opts.intro === false ? "still" : "";
   const toast = opts.toast ? `<div class="toast" id="toast">${esc(opts.toast)}</div>` : "";
   const script = opts.toast ? TOAST_SCRIPT : "";
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Card Settings</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body class="${bodyClass}"><div class="stars"><span class="star-on">★</span><span class="star-on">★</span><span class="star-on">★</span><span class="star-off">★</span><span class="star-off">★</span></div><div class="card">${body}</div><p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${toast}${script}</body></html>`,
-    { headers: { "content-type": "text/html; charset=utf-8" } }
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Card Settings</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${CSS}</style></head><body><div class="card">${body}</div><p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>${toast}${script}</body></html>`,
+    { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } }
   );
 }
 
@@ -198,7 +188,8 @@ function renderForm(card, info, notice) {
   const services = Array.isArray(info.services) ? info.services : [];
 
   return `
-    <h1>Card ${esc(card)} Settings</h1>
+    <p class="brand">Card Settings</p>
+    <h1>Card ${esc(card)}</h1>
     <div class="head">Business details</div>
     <p class="status">Card ${esc(card)} is unlocked. You can edit its details or reset it.</p>
     ${notice ? `<p class="msg">${esc(notice)}</p>` : ""}
@@ -254,8 +245,7 @@ export async function onRequest(context) {
     await env.TAPREVIEW.delete("pin:" + card);
     await env.TAPREVIEW.delete("info:" + card);
     await env.TAPREVIEW.delete("session:" + token);
-    return page(`<h1>Card ${esc(card)}</h1><p class="msg">Card has been reset to available.</p>`, {
-      intro: false,
+    return page(`<p class="brand">Card ${esc(card)}</p><h1>Reset complete</h1><p class="msg">Card has been reset to available.</p>`, {
       toast: "Card has been reset to available.",
     });
   }
@@ -273,12 +263,12 @@ export async function onRequest(context) {
     services: parseServices(body.get("services")),
   };
 
-  if (!data.name) return page(renderForm(card, data, "Business name is required."), { intro: false });
-  if (!isHttps(data.google)) return page(renderForm(card, data, "Google link must start with https://"), { intro: false });
-  if (!isHttps(data.instagram)) return page(renderForm(card, data, "Instagram link must start with https://"), { intro: false });
-  if (!isHttps(data.facebook)) return page(renderForm(card, data, "Facebook link must start with https://"), { intro: false });
+  if (!data.name) return page(renderForm(card, data, "Business name is required."));
+  if (!isHttps(data.google)) return page(renderForm(card, data, "Google link must start with https://"));
+  if (!isHttps(data.instagram)) return page(renderForm(card, data, "Instagram link must start with https://"));
+  if (!isHttps(data.facebook)) return page(renderForm(card, data, "Facebook link must start with https://"));
   if (data.whatsapp && data.whatsapp.length < 10) {
-    return page(renderForm(card, data, "WhatsApp number must be at least 10 digits."), { intro: false });
+    return page(renderForm(card, data, "WhatsApp number must be at least 10 digits."));
   }
 
   await env.TAPREVIEW.put("info:" + card, JSON.stringify(data));
@@ -292,7 +282,6 @@ export async function onRequest(context) {
   }
 
   return page(renderForm(card, data, ""), {
-    intro: false,
     toast: "Card details saved successfully.",
   });
-    }
+}
