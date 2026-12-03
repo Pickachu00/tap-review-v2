@@ -289,4 +289,4 @@ export async function onRequest(context) {
   return page(renderForm(card, data, ""), {
     toast: "Card details saved successfully.",
   });
-      }
+}
