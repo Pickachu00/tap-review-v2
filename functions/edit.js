@@ -202,6 +202,9 @@ function renderForm(card, info, notice) {
       <select name="category">${options}</select>
       <label>Google Maps URL or Review Link (Optional)</label>
       <input name="google" type="url" value="${v("google")}" placeholder="https://...">
+      <label>Google Maps Location Link (Optional)</label>
+      <p class="hint">Google Maps-এ দোকানের নাম খুঁজে Share → Copy link করে এখানে paste করুন।</p>
+      <input name="mapsLink" type="url" value="${v("mapsLink")}" placeholder="https://maps.app.goo.gl/...">
       <label>WhatsApp Phone Number (Optional)</label>
       <input name="whatsapp" inputmode="tel" value="${v("whatsapp")}" placeholder="e.g. 9876543210">
       <label>Instagram Profile Link (Optional)</label>
@@ -255,6 +258,7 @@ export async function onRequest(context) {
     area: clean(body.get("area"), 80),
     category: clean(body.get("category"), 40),
     google: clean(body.get("google"), 500),
+    mapsLink: clean(body.get("mapsLink"), 500),
     whatsapp: digitsOnly(body.get("whatsapp")),
     instagram: clean(body.get("instagram"), 300),
     facebook: clean(body.get("facebook"), 300),
@@ -265,6 +269,7 @@ export async function onRequest(context) {
 
   if (!data.name) return page(renderForm(card, data, "Business name is required."));
   if (!isHttps(data.google)) return page(renderForm(card, data, "Google link must start with https://"));
+  if (!isHttps(data.mapsLink)) return page(renderForm(card, data, "Location link must start with https://"));
   if (!isHttps(data.instagram)) return page(renderForm(card, data, "Instagram link must start with https://"));
   if (!isHttps(data.facebook)) return page(renderForm(card, data, "Facebook link must start with https://"));
   if (data.whatsapp && data.whatsapp.length < 10) {
@@ -284,4 +289,4 @@ export async function onRequest(context) {
   return page(renderForm(card, data, ""), {
     toast: "Card details saved successfully.",
   });
-}
+      }
