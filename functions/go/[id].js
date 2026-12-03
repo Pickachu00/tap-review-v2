@@ -1,4 +1,4 @@
-const ALLOWED = ["google", "wa", "ig", "fb", "menu", "services"];
+const ALLOWED = ["google", "wa", "ig", "fb", "loc", "menu", "services"];
 
 const isHttps = (u) => typeof u === "string" && /^https:\/\/\S+$/.test(u);
 
@@ -31,7 +31,7 @@ export async function onRequest(context) {
   const logging = logClick(env, id, b, request);
   context.waitUntil ? context.waitUntil(logging) : await logging;
 
-  // Menu and services open on the page itself, so just count and stop
+  // Menu and services open on their own page, so just count and stop
   if (noRedirect || b === "menu" || b === "services") {
     return new Response(null, { status: 204 });
   }
@@ -40,6 +40,7 @@ export async function onRequest(context) {
   if (b === "google") target = info.google;
   if (b === "ig") target = info.instagram;
   if (b === "fb") target = info.facebook;
+  if (b === "loc") target = info.mapsLink;
   if (b === "wa") {
     const num = info.whatsapp
       ? (info.whatsapp.length === 10 ? "91" + info.whatsapp : info.whatsapp)
