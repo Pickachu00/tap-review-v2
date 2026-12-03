@@ -222,12 +222,12 @@ const DATA_SCRIPT = `<script>
 })();
 </script>`;
 
-const BTN_KEYS = ["google", "wa", "ig", "fb", "menu", "services"];
+const BTN_KEYS = ["google", "wa", "ig", "fb", "loc", "menu", "services"];
 const BTN_LABELS = {
   google: "Google Review", wa: "WhatsApp", ig: "Instagram",
-  fb: "Facebook", menu: "Menu", services: "Services",
+  fb: "Facebook", loc: "Location", menu: "Menu", services: "Services",
 };
-const PIE = ["#F5D76A", "#B78400", "#FFF3C2", "#8a5a12", "#e8b64a", "#5f4208"];
+const PIE = ["#F5D76A", "#B78400", "#FFF3C2", "#8a5a12", "#e8b64a", "#5f4208", "#D9382B"];
 
 export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -266,6 +266,7 @@ export function istToday() {
 
 export function isSet(info, k) {
   if (k === "google") return !!info.google;
+  if (k === "loc") return !!info.mapsLink;
   if (k === "wa") return !!info.whatsapp;
   if (k === "ig") return !!info.instagram;
   if (k === "fb") return !!info.facebook;
