@@ -180,7 +180,7 @@ export async function onRequest(context) {
     buttons.push(linkBtn(`/go/${id}?b=fb`, ICON.fb, "Like on Facebook", BTN.fb, d()));
   }
   if (typeof info.mapsLink === "string" && /^https:\/\//.test(info.mapsLink)) {
-    buttons.push(linkBtn(info.mapsLink, ICON.maps, "Location", BTN.loc, d()));
+    buttons.push(linkBtn(`/go/${id}?b=loc`, ICON.maps, "Location", BTN.loc, d()));
   }
 
   const hasMenu = Array.isArray(info.menuItems) && info.menuItems.length > 0;
@@ -220,4 +220,4 @@ export async function onRequest(context) {
 </script>`;
 
   return page(body, { top: starsHtml(), script });
-                                }
+}
