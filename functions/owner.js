@@ -117,6 +117,20 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}
 .btn-main:disabled{opacity:.6;cursor:wait}
 .btn-main::after{content:"";position:absolute;top:0;left:-75%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:sweepBtn 3s ease-in-out infinite;pointer-events:none}
 .footer{position:relative;z-index:1;margin-top:20px;font-size:11px;color:#8a7650;text-align:center;letter-spacing:.4px}
+.about-hero{text-align:center;padding:26px 20px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(43,29,0,.78),rgba(11,8,2,.92));margin-bottom:18px;animation:rise .7s ease-out both}
+.about-hero h2{margin:12px 0 6px;font-family:"Playfair Display",serif;font-size:26px;color:var(--gold2)}
+.about-hero p{margin:0;color:var(--mute);font-size:13px;line-height:1.6}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.about-p{margin:6px 0;font-size:13px;color:var(--mute);line-height:1.6}
+.step{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--line)}
+.step .n{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#FFF3C2,#F5D76A 50%,#B78400);color:#2B1D00;font-weight:800}
+.step h3{margin:0 0 4px;font-size:15px;color:var(--cream)}
+.step p{margin:0;font-size:13px;color:var(--mute);line-height:1.6}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:10px 0 10px 22px;position:relative;border-bottom:1px dashed var(--line);font-size:14px;color:var(--cream)}
+.list li::before{content:"";position:absolute;left:0;top:17px;width:8px;height:8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px var(--gold2)}
+.contact span{display:block;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;color:var(--cream)}
+.contact small{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 `;
 
@@ -204,7 +218,6 @@ const LOGIN_SCRIPT = `<script>
   });
 })();
 </script>`;
-
 const DATA_SCRIPT = `<script>
 (function(){
   var q = document.getElementById("q");
@@ -221,6 +234,29 @@ const DATA_SCRIPT = `<script>
   });
 })();
 </script>`;
+
+// Business details shown on the Home and About pages. All text is in English.
+const ABOUT = {
+  company: "Shaw Dynamic Tap Ltd.",
+  tagline: "Google Reviews, WhatsApp, Menu and Location, all in one NFC & QR card",
+  owner: "Debajyoti Shaw",
+  role: "Founder",
+  phone: "+91 99327 01113",
+  email: "debajyotishaw2008@gmail.com",
+  whatsappText: "+91 99327 01113",
+  location: "Ghatal, West Bengal, India",
+  steps: [
+    { title: "Tap the card", text: "Customers tap an NFC card or scan a QR code with their phone." },
+    { title: "Choose an option", text: "They select Google Review, WhatsApp, Instagram, Menu, Services or Location." },
+    { title: "Track results", text: "This dashboard shows scans and button clicks for every card in real time." },
+  ],
+  services: [
+    "NFC and QR card setup",
+    "Google Review collection",
+    "Digital menu and services pages",
+    "Live scan and click reporting",
+  ],
+};
 
 const BTN_KEYS = ["google", "wa", "ig", "fb", "loc", "menu", "services"];
 const BTN_LABELS = {
@@ -324,7 +360,7 @@ export function layout(active, title, body, extraScript = "") {
 <div class="boot" id="boot"><div class="pulse"></div></div>
 <header class="topbar"><button class="burger" id="burger" type="button" aria-label="Open menu"><i></i><i></i><i></i></button><span class="tb-title">Owner Panel</span></header>
 <div class="scrim" id="scrim"></div>
-<nav class="drawer" id="drawer"><p class="nav-label">Navigation</p><div class="nav">${link("home", "/owner?view=home", "Home")}${link("data", "/owner?view=data", "Data")}</div><a class="logout" href="/owner?logout=1">Log out</a></nav>
+<nav class="drawer" id="drawer"><p class="nav-label">Navigation</p><div class="nav">${link("home", "/owner?view=home", "Home")}${link("data", "/owner?view=data", "Cards")}${link("top", "/owner?view=top", "Top Cards")}${link("stats", "/owner?view=stats", "Button Stats")}${link("about", "/owner?view=about", "About")}</div><a class="logout" href="/owner?logout=1">Log out</a></nav>
 <main class="main">${body}</main>
 <p class="footer">© 2026 Debajyoti Shaw. All rights reserved.</p>
 <script>${SHELL_JS}</script>${extraScript}
@@ -386,7 +422,7 @@ async function loadDashboard(env) {
 
   const d = {
     ids, infos,
-    scans: {}, clicks: {}, btn: {}, countries: [],
+    scans: {}, clicks: {}, btn: {}, countries: [], first: {},
     totals: { scans: 0, last7: 0, prev7: 0, clicks: 0, clicks7: 0 },
     daily: {}, dailyClicks: {},
   };
@@ -401,12 +437,14 @@ async function loadDashboard(env) {
   if (env.DB) {
     const since14 = now - 14 * 86400000;
     const since7 = now - 7 * 86400000;
-
-    const all = await env.DB.prepare(
+        const all = await env.DB.prepare(
       "SELECT card, COUNT(*) AS n, MAX(ts) AS last FROM scans GROUP BY card"
     ).all();
     for (const r of all.results) d.scans[r.card] = { n: r.n, last: r.last };
     d.totals.scans = all.results.reduce((s, r) => s + r.n, 0);
+
+    const firstRows = await env.DB.prepare("SELECT card, MIN(ts) AS first FROM scans GROUP BY card").all();
+    for (const r of firstRows.results) d.first[r.card] = r.first;
 
     const w = await env.DB.prepare("SELECT COUNT(*) AS n FROM scans WHERE ts >= ?").bind(since7).first();
     d.totals.last7 = w ? w.n : 0;
@@ -446,6 +484,30 @@ async function loadDashboard(env) {
   return d;
 }
 
+function totalClicks(d, id) {
+  return d.clicks[id] ? Object.values(d.clicks[id]).reduce((a, b) => a + b, 0) : 0;
+}
+
+// Lifetime ranking: most clicks first, then most scans
+function rankedIds(d) {
+  return [...d.ids].sort((a, b) =>
+    (totalClicks(d, b) - totalClicks(d, a)) || ((d.scans[b]?.n || 0) - (d.scans[a]?.n || 0))
+  );
+}
+
+function rankRow(d, id, rank, i) {
+  const info = d.infos[id];
+  const s = d.scans[id];
+  const first = d.first[id];
+  const meta = [info.area || "—", info.category || "", first ? "first scan " + istDay(first) : ""]
+    .filter(Boolean).map(esc).join(" · ");
+  return `<a class="row" href="/e/${esc(id)}" style="animation-delay:${(i * 0.05).toFixed(2)}s">
+    <span class="no">${rank}</span>
+    <span><span class="nm">${esc(info.name || "Not set up")}</span><span class="meta" style="display:block">${meta}</span></span>
+    <span class="num"><div>${totalClicks(d, id)}<small>clicks</small></div><div style="margin-top:6px">${s ? s.n : 0}<small>scans</small></div></span>
+  </a>`;
+}
+
 function homeView(d) {
   const t = d.totals;
   const incomplete = d.ids.filter((id) => !d.infos[id].name).length;
@@ -458,11 +520,10 @@ function homeView(d) {
     trend = `<span class="trend up">▲ New this week</span>`;
   }
 
-  const parts = BTN_KEYS.map((k, i) => ({ label: BTN_LABELS[k], value: d.btn[k] || 0, color: PIE[i] }));
-
-  const countries = d.countries.length
-    ? `<table class="t"><tr><th>Country</th><th>Scans</th></tr>${d.countries.map(([c, n]) => `<tr><td>${esc(c)}</td><td class="n">${n}</td></tr>`).join("")}</table>`
-    : `<p class="empty">No scans yet.</p>`;
+  const top = rankedIds(d).slice(0, 3);
+  const topHtml = top.length
+    ? top.map((id, i) => rankRow(d, id, i + 1, i)).join("")
+    : `<p class="empty">No cards yet.</p>`;
 
   return `
     <h1 class="h1">Overview</h1>
@@ -476,15 +537,23 @@ function homeView(d) {
       ${statHtml(t.clicks7, "Clicks · 7 days")}
     </div>
     <div class="panel"><h2>Scans · last 14 days</h2>${barsHtml(Object.entries(d.daily))}</div>
-    <div class="panel"><h2>Button clicks · all cards</h2><div class="donut-row">${donut(parts)}${legend(parts)}</div></div>
-    <div class="panel"><h2>Scans by country</h2>${countries}</div>`;
+    <div class="panel"><h2>Top cards · lifetime</h2>${topHtml}
+      <p style="margin:10px 0 0"><a class="btn-ghost" href="/owner?view=top">See all ranked cards</a></p>
+    </div>
+    <div class="panel"><h2>About</h2>
+      <p class="sub" style="margin:0 0 6px;letter-spacing:1.5px">${esc(ABOUT.company)}</p>
+      <p class="about-p">${esc(ABOUT.tagline)}</p>
+      <p class="about-p">${esc(ABOUT.owner)} · ${esc(ABOUT.role)}</p>
+      <p class="about-p">${esc(ABOUT.phone)} · ${esc(ABOUT.email)}</p>
+      <p style="margin:10px 0 0"><a class="btn-ghost" href="/owner?view=about">Full about</a></p>
+    </div>`;
 }
 
 function dataView(d) {
   const rows = d.ids.map((id, i) => {
     const info = d.infos[id];
     const s = d.scans[id];
-    const c = d.clicks[id] ? Object.values(d.clicks[id]).reduce((a, b) => a + b, 0) : 0;
+    const c = totalClicks(d, id);
     const complete = !!info.name;
     const badge = complete
       ? `<span class="badge b-on">Active</span>`
@@ -503,6 +572,56 @@ function dataView(d) {
     <input class="search" id="q" type="search" placeholder="Search by number, name or area">
     <div id="list">${rows || `<p class="empty">No activated cards yet.</p>`}</div>
     <p class="empty" id="none" style="display:none">No match</p>`;
+}
+
+function topView(d) {
+  const ids = rankedIds(d);
+  const rows = ids.map((id, i) => rankRow(d, id, i + 1, i)).join("");
+  return `
+    <h1 class="h1">Top Cards</h1>
+    <p class="sub">Lifetime ranking · most clicks first · tap a card for details</p>
+    ${rows || `<p class="empty">No activated cards yet.</p>`}`;
+}
+
+function statsView(d) {
+  const parts = BTN_KEYS.map((k, i) => ({ label: BTN_LABELS[k], value: d.btn[k] || 0, color: PIE[i] }));
+  const countries = d.countries.length
+    ? `<table class="t"><tr><th>Country</th><th>Scans</th></tr>${d.countries.map(([c, n]) => `<tr><td>${esc(c)}</td><td class="n">${n}</td></tr>`).join("")}</table>`
+    : `<p class="empty">No scans yet.</p>`;
+
+  return `
+    <h1 class="h1">Button Stats</h1>
+    <p class="sub">All cards · lifetime</p>
+    <div class="panel"><h2>Button clicks · all cards</h2><div class="donut-row">${donut(parts)}${legend(parts)}</div></div>
+    <div class="panel"><h2>Scans by country</h2>${countries}</div>`;
+}
+
+function aboutView() {
+  const steps = ABOUT.steps.map((s, i) =>
+    `<div class="step"><b class="n">${i + 1}</b><div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div>`
+  ).join("");
+  const services = ABOUT.services.map((s) => `<li>${esc(s)}</li>`).join("");
+  const contact = [
+    ["Phone", ABOUT.phone],
+    ["Email", ABOUT.email],
+    ["WhatsApp", ABOUT.whatsappText],
+    ["Location", ABOUT.location],
+  ].filter(([, v]) => v).map(([k, v]) => `<span><small>${esc(k)}</small>${esc(v)}</span>`).join("");
+
+  return `
+    <h1 class="h1">About</h1>
+    <p class="sub">Business &amp; service details</p>
+    <div class="about-hero">
+      <div class="emblem">${esc(ABOUT.company.charAt(0))}</div>
+      <h2>${esc(ABOUT.company)}</h2>
+      <p>${esc(ABOUT.tagline)}</p>
+    </div>
+    <div class="about-grid">
+      <div class="panel"><h2>How it works</h2>${steps}</div>
+      <div class="panel"><h2>Services</h2><ul class="list">${services}</ul></div>
+    </div>
+    <div class="panel"><h2>Contact</h2><div class="contact">${contact}</div></div>
+    <div class="panel"><h2>Owner</h2><p class="about-p">${esc(ABOUT.owner)} · ${esc(ABOUT.role)}</p></div>`;
 }
 
 export async function onRequest(context) {
@@ -537,7 +656,7 @@ export async function onRequest(context) {
     }
 
     // Login
-    const pass = String(form.get("pass") || "");
+        const pass = String(form.get("pass") || "");
     const expected = env.OWNER_PASS || "";
 
     // Small delay on every attempt slows brute force
@@ -561,9 +680,23 @@ export async function onRequest(context) {
     return authPage(loginBody("", ""), { script: LOGIN_SCRIPT });
   }
 
+  const view = url.searchParams.get("view") || "home";
+
+  // About needs no database data, so skip loading it
+  if (view === "about") {
+    return htmlResponse(layout("about", "Owner Panel · About", aboutView()));
+  }
+
   const data = await loadDashboard(env);
-  if (url.searchParams.get("view") === "data") {
+
+  if (view === "data") {
     return htmlResponse(layout("data", "Owner Panel · Cards", dataView(data), DATA_SCRIPT));
+  }
+  if (view === "top") {
+    return htmlResponse(layout("top", "Owner Panel · Top Cards", topView(data)));
+  }
+  if (view === "stats") {
+    return htmlResponse(layout("stats", "Owner Panel · Button Stats", statsView(data)));
   }
   return htmlResponse(layout("home", "Owner Panel", homeView(data)));
 }
